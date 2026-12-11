@@ -1,0 +1,27 @@
+sequenceDiagram
+    autonumber
+    participant T as deploy check
+    participant C as PineconeClient
+    participant P as Pinecone prod<br/>(read-only)
+
+    T->>C: PineconeClient(PINECONE_DEPLOY_INDEX, namespace)
+    note right of C: missing API key → ValueError, every test fails
+
+    T->>C: index_exists(), describe_index()
+    C->>P: indexes.exists / describe
+    P-->>T: exists, status.ready ✔
+
+    T->>C: describe_index().schema.fields
+    P-->>T: embeddings: 768 · dotproduct ✔<br/>text: full-text search ✔
+
+    T->>C: count_documents()
+    C->>P: describe_namespace
+    P-->>T: record_count ≥ MIN_DOCS ✔ (missing namespace → 0 → fail)
+
+    T->>C: list_document_ids(limit=1) → fetch_documents(id, ["embeddings"])
+    C->>P: documents.list / fetch
+    P-->>T: sample doc + its 768-dim vector ✔
+
+    T->>C: search(sample vector, top_k=3)
+    C->>P: dense vector search
+    P-->>T: matches[0].id == sample id, has text ✔

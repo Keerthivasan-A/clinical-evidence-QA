@@ -1,0 +1,4 @@
+flowchart LR
+    Commit["Every commit / CI"] --> U["Unit tests<br/>offline · ~1s"]
+    Upgrade["pinecone package upgrade<br/>or client changes"] --> L["Live round trip<br/>test index · ~15s"]
+    Deploy["Before / right after a deploy"] --> D["Deploy check<br/>prod index · read-only · ~7s"]

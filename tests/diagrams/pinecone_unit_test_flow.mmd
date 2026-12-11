@@ -1,0 +1,23 @@
+flowchart LR
+    subgraph Test["pytest test function"]
+        A["1 · Arrange<br/>set fake answers<br/>(exists? ready?)"]
+        C["3 · Assert<br/>check recorded calls<br/>or raised error"]
+    end
+
+    subgraph Client["PineconeClient (real code under test)"]
+        B["2 · Act<br/>create_index /<br/>search /<br/>upsert_documents /<br/>..."]
+    end
+
+    subgraph Fake["sdk fixture: autospec fake of Pinecone()"]
+        D["indexes.exists / create /<br/>describe / delete"]
+        E["index().documents<br/>.batch_upsert /<br/>.search /<br/>.fetch / .delete"]
+        R[("Call log<br/>every call + its arguments")]
+    end
+
+    A -- "configure return values" --> D
+    A --> B
+    B -- "SDK calls" --> D
+    B -- "SDK calls" --> E
+    D --> R
+    E --> R
+    R -- "assert_called_once_with(...)" --> C

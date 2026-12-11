@@ -71,6 +71,7 @@ SELECT jsonb_strip_nulls(jsonb_build_object(
          '_id',               b.pmid,
          'text',              concat_ws(E'\n\n', b.t, b.ab),
          'title',             b.t,
+         'abstract',          b.ab,
          'journal',           NULLIF(btrim(b.journal), ''),
          'year',              b.pub_year,
          'doi',               NULLIF(btrim(b.doi), ''),

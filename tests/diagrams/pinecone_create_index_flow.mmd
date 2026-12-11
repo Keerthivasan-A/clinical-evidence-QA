@@ -1,0 +1,14 @@
+flowchart TD
+    S(["create_index()"]) --> X{"index_exists()?"}
+    X -- "no" --> C["build schema with<br/>SchemaBuilder,<br/>pc.indexes.create(...)"]
+    X -- "yes" --> W
+    C --> W{"wait_until_ready<br/>argument?"}
+    W -- "False" --> Done(["return"])
+    W -- "True" --> P{"describe()<br/>.status.ready?"}
+    P -- "yes" --> Done
+    P -- "no" --> T{"past timeout?"}
+    T -- "yes" --> E(["raise TimeoutError"])
+    T -- "no" --> Sl["sleep(<br/>poll_interval)"] --> P
+
+    classDef tested fill:#e8f1fb,stroke:#3b6ea8;
+    class C,W,P,T,Sl tested;

@@ -27,6 +27,9 @@ Each test file is named after the module it tests, with `_test` at the end.
 | `pubmed_api_client_test.py` | `api_clients/pubmed_api_client.py` | env settings, rate-limit delay, efetch and esearch requests |
 | `logger_config_test.py` | `logs/logger_config.py` | JSON line output, per-job log files, `logged_job` context and failure logging |
 | `settings_test.py` | `settings.py` | `.env` loading, shell variables win, required variables |
+| `pinecone_client_test.py` | `clients/pinecone_client.py` | API key handling, index create/wait/timeout/delete, upsert, search, fetch, delete documents (SDK mocked); opt-in live round trip when `PINECONE_TEST_INDEX` is set. Guide: [pinecone_client_test.md](pinecone_client_test.md) |
+| `pinecone_deploy_check_test.py` | `clients/pinecone_client.py` | Read-only check of the real production index: exists and ready, schema (768-dim dotproduct), documents present, search returns a document by its own vector. Skipped unless `PINECONE_DEPLOY_INDEX` is set |
+| `prepare_pinecone_documents_test.py` | `etl/prepare_pinecone_documents.py` | fields kept and dropped, embedding attached as a plain float list (numpy, torch, list), batching and file order, encoder returning too few vectors, missing `_id`/text, bad JSON line numbers, blank lines (fake encoder, no model loaded) |
 
 Supporting files:
 

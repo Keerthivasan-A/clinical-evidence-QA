@@ -1,0 +1,39 @@
+sequenceDiagram
+    autonumber
+    participant T as test_live_round_trip
+    participant C as PineconeClient
+    participant P as Pinecone (real)
+
+    T->>C: PineconeClient(PINECONE_TEST_INDEX, namespace="pytest-xxxx")
+    T->>C: create_index(dimension=8, metric="dotproduct")
+    C->>P: create if missing, wait until ready
+    T->>C: index_exists()
+    C-->>T: True ✔
+
+    rect rgb(232, 241, 251)
+    note over T,P: try
+    T->>C: upsert_documents(docs "0", "1", "2")
+    C->>P: batch_upsert
+    P-->>T: result.has_errors == False ✔
+    loop _wait_for (≤ 60s)
+        T->>C: fetch_documents(["0","1","2"])
+        C->>P: fetch
+        P-->>T: .documents has ids {0, 1, 2} ✔
+    end
+    loop _wait_for (≤ 60s)
+        T->>C: search([0,1,0,0,0,0,0,0], top_k=1)
+        C->>P: dense vector search
+        P-->>T: .matches[0].id == "1", text "document 1" ✔
+    end
+    T->>C: delete_documents(ids=["0"])
+    loop _wait_for (≤ 60s)
+        T->>C: fetch_documents(["0","1","2"])
+        P-->>T: .documents has ids {1, 2} ✔
+    end
+    end
+
+    rect rgb(251, 240, 232)
+    note over T,P: finally (runs even if a step failed)
+    T->>C: delete_documents(delete_all=True)
+    C->>P: empty the pytest namespace
+    end

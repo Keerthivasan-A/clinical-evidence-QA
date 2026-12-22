@@ -1,0 +1,37 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.flow{margin-top:30px;position:relative}
+.s0{border-radius:16px;background:#10294B;border:2px dashed #8B5CF6;padding:18px 26px}
+.s0 b{font-family:'Manrope',sans-serif;font-weight:800;font-size:30px;color:#8B5CF6}
+.s0 div{font-size:23px;color:#D5DDEA;margin-top:6px}
+.row{display:grid;grid-template-columns:470px 80px 1fr;align-items:center}
+.arrow{height:46px;display:flex;align-items:center;padding-left:30px;font-size:21px;color:#B9C4D6}
+.arrow:before{content:"";display:inline-block;width:3px;height:30px;background:#B9C4D6;margin-right:12px}
+.step{border-radius:16px;padding:16px 22px;background:#10294B;border-left:10px solid var(--c)}
+.step b{display:block;font-size:27px;font-weight:600}
+.step span{font-size:21px;color:#B9C4D6}
+.no{text-align:center;font-size:22px;font-weight:600;color:#F87171}
+.fix{border-radius:16px;padding:16px 22px;background:rgba(248,113,113,.14);border:2px solid #F87171}
+.fix b{display:block;font-size:26px;font-weight:600;color:#FCA5A5}
+.fix span{font-size:21px;color:#E5E7EB}
+.ok{margin-top:0;border-radius:16px;padding:18px 22px;background:rgba(52,211,153,.15);border:2px solid #34D399;width:470px}
+.ok b{font-size:27px;font-weight:600;color:#6EE7B7;display:block}.ok span{font-size:21px;color:#D5DDEA}
+.note{margin-top:24px;font-size:22px;color:#D5DDEA;background:#10294B;border-radius:14px;padding:16px 24px}
+</style></head><body><div class="slide">
+<h1>Ask four questions. <em>In order.</em></h1>
+<div class="sub">Yes: next question. No: fix it, then re-run from that step.</div>
+<div class="flow">
+<div class="s0"><b>Step 0: Know your ceiling</b><div>Count gold docs per query (R). Best possible precision@k = min(R, k) / k</div></div>
+<div class="arrow">judge every score against it</div>
+<div class="row"><div class="step" style="--c:#A78BFA"><b>1. Can we find it at all?</b><span>Check: hit rate, recall@50</span></div><div class="no">No &rarr;</div><div class="fix"><b>Not found: upstream</b><span>Chunking, embeddings, hybrid</span></div></div>
+<div class="arrow">Yes</div>
+<div class="row"><div class="step" style="--c:#2DD4BF"><b>2. Ranked near the top?</b><span>Check: recall@5 vs @50, MRR</span></div><div class="no">No &rarr;</div><div class="fix"><b>Found but buried</b><span>Add or tune a reranker</span></div></div>
+<div class="arrow">Yes</div>
+<div class="row"><div class="step" style="--c:#F5B93E"><b>3. Is what we send clean?</b><span>Check: precision@k vs ceiling</span></div><div class="no">No &rarr;</div><div class="fix"><b>Noise reaches the LLM</b><span>Lower k, threshold, filters</span></div></div>
+<div class="arrow">Yes</div>
+<div class="row"><div class="step" style="--c:#8B5CF6"><b>4. Good for every query type?</b><span>Check: metrics by segment</span></div><div class="no">No &rarr;</div><div class="fix"><b>A segment is failing</b><span>Target it, then re-run</span></div></div>
+<div class="arrow">Yes</div>
+<div class="ok"><b>Retrieval is healthy</b><span>Move on to generation</span></div>
+<div class="note">If a fix did not move its metric, the cause is one step higher.</div>
+</div>
+<div class="foot"><div class="rule"></div><div class="row" style="display:flex"><span>Retrieval debugging decision flow</span><span class="wm">Keerthi <b>Labs</b></span></div></div>
+</div></body></html>

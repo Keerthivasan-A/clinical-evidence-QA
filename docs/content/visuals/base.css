@@ -1,0 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Open+Sans:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;background:#0B1F3A;color:#fff;font-family:'Open Sans',sans-serif}
+.slide{position:relative;width:1080px;height:1350px;padding:64px 60px 0;background:#0B1F3A;overflow:hidden}
+h1{font-family:'Manrope',sans-serif;font-weight:800;font-size:58px;line-height:1.12;letter-spacing:-1px;position:relative}
+h1 em{font-style:normal;color:#8B5CF6}
+.sub{font-size:26px;color:#B9C4D6;margin-top:16px;position:relative}
+.foot{position:absolute;left:60px;right:60px;bottom:40px}
+.foot .rule{height:2px;background:#2F6FE0;opacity:.7;margin-bottom:18px}
+.foot .row{display:flex;justify-content:space-between;align-items:center;font-size:22px;color:#B9C4D6}
+.foot .wm{font-family:'Manrope',sans-serif;font-weight:800;font-size:26px;color:#fff;letter-spacing:0}
+.foot .wm b{color:#8B5CF6;font-weight:800}

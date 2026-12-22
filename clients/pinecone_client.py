@@ -327,7 +327,7 @@ class PineconeClient:
 
 if __name__ == "__main__":
     # End-to-end example: prepare, upsert and search the test namespace.
-    from clients.hf_embedding_client import HFEmbedingClient
+    from clients.hf_embedding_client import EmbeddingClient
     from etl.prepare_pinecone_documents import prepare_documents
 
     # article_encoder = HFEmbedingClient("ncbi/MedCPT-Article-Encoder")
@@ -337,7 +337,7 @@ if __name__ == "__main__":
     # client.create_index(dimension=768, metric="dotproduct")
     # print(client.upsert_documents(documents))
 
-    query_encoder = HFEmbedingClient("ncbi/MedCPT-Query-Encoder")
+    query_encoder = EmbeddingClient("ncbi/MedCPT-Query-Encoder")
     query = "Myocyte enhancer factor 2 activates promoter sequences of the human"
     query_embedding = query_encoder.embed_query([query])[0].tolist()
     for match in client.search(query_embedding, top_k=3).matches:

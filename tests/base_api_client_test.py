@@ -2,7 +2,7 @@ import pytest
 import requests
 from tenacity import wait_none
 
-from api_clients.base_api_client import APIError, BaseAPIClient, is_retryable
+from clients.base_api_client import APIError, BaseAPIClient, is_retryable
 
 
 class FakeResponse:

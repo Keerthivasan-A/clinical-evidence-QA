@@ -1,25 +1,23 @@
 import torch
 import dotenv
+from config.config import HF_MODEL_LIST
 from transformers import AutoTokenizer, AutoModel
 from sentence_transformers import SentenceTransformer
 
 dotenv.load_dotenv()
 
 
-class HFEmbedingClient:
+class EmbeddingClient:
     def __init__(self, model_id: str):
         self.model_id = model_id
-
-    def __init__(self, hf_model_id: str):
-        self.model_id = hf_model_id
-        if self.model_id in ["ncbi/MedCPT-Article-Encoder", "ncbi/MedCPT-Query-Encoder"]:
-            self.model = AutoModel.from_pretrained("ncbi/MedCPT-Article-Encoder")
-            self.tokenizer = AutoTokenizer.from_pretrained("ncbi/MedCPT-Article-Encoder")
+        if self.model_id in HF_MODEL_LIST:
+            self.model = AutoModel.from_pretrained(self.model_id)
+            self.tokenizer = AutoTokenizer.from_pretrained(self.model_id)
         elif self.model_id == "neuml/pubmedbert-base-embeddings":
-            self.model = SentenceTransformer(hf_model_id)
+            self.model = SentenceTransformer(model_id)
 
     def embed_query(self, queries: str):
-        if self.model_id in ["ncbi/MedCPT-Article-Encoder", "ncbi/MedCPT-Query-Encoder"]:
+        if self.model_id in HF_MODEL_LIST:
             with torch.no_grad():
                 # tokenize the queries
                 encoded = self.tokenizer(
@@ -38,7 +36,7 @@ class HFEmbedingClient:
         return embeddings
 
     def embed_documents(self, queries: list):
-        if self.model_id in ["ncbi/MedCPT-Article-Encoder", "ncbi/MedCPT-Query-Encoder"]:
+        if self.model_id in HF_MODEL_LIST:
             with torch.no_grad():
                 # tokenize the queries
                 encoded = self.tokenizer(
@@ -63,5 +61,5 @@ if __name__ == "__main__":
     queries = [
         "diabetes treatment",
     ]
-    medcpt_encoder = HFEmbedingClient(model_query_encoder)
+    medcpt_encoder = EmbeddingClient(model_query_encoder)
     print(medcpt_encoder.embed_query(queries))

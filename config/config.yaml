@@ -1,0 +1,7 @@
+pinecone_index: "clinical-qa"
+pinecone_index_namespace: "test"
+#model_article_encoder: "ncbi/MedCPT-Article-Encoder"
+#model_query_encoder: "ncbi/MedCPT-Query-Encoder"
+embedding_model: "ncbi/MedCPT-Article-Encoder"
+hf_model_list: [ "ncbi/MedCPT-Article-Encoder", "ncbi/MedCPT-Query-Encoder" ]
+openrouter_embeddings: [ "neuml/pubmedbert-base-embeddings" ]

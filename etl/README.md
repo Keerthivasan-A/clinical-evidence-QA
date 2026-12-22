@@ -6,6 +6,33 @@ experiments (sparse, dense, hybrid) that come next.
 Run everything **from the project root** as modules (`python -m etl.<script>`), never `python etl/<script>.py`. The
 imports and the log folder depend on it.
 
+## Quick start: the runner
+
+`etl/run_pipeline.py` runs the steps below in order, or any part of them. With no options it only prints the plan.
+
+```bash
+uv run python -m etl.run_pipeline
+```
+
+```bash
+uv run python -m etl.run_pipeline --from 3 --to 5
+```
+
+```bash
+uv run python -m etl.run_pipeline --all --all-pmids
+```
+
+| Option | Meaning |
+|--------|---------|
+| `--only 1 2` | run exactly these steps |
+| `--from N --to M` | run steps N to M (either can be left out) |
+| `--all` | run every step |
+| `--all-pmids` | step 2 takes every BioASQ PMID (about 40,000) instead of sampling 2 questions per type |
+| `--namespace NAME` | Pinecone namespace for step 6 (default: `config/config.yaml`) |
+
+It stops at the first failing step and logs which steps had finished. The steps also run on their own, as listed below.
+Each step still logs to its own file when run alone. Run through the runner, every step logs to `logs/run_pipeline.log`.
+
 ## Run order
 
 ```
@@ -25,6 +52,9 @@ imports and the log folder depend on it.
         │  5  export_pubmed_jsonl        (no network: joins the three tables)
         ▼
  data/pubmed_docs.jsonl                  (one flat document per article, for Pinecone)
+        │  6  load_pinecone              (embeds with the article encoder, then upserts)
+        ▼
+ Pinecone index and namespace from config/config.yaml
 ```
 
 Each step reads the file the previous step wrote. That file is the only hand-off between steps, so you can stop, inspect
@@ -37,6 +67,7 @@ or rerun any step on its own.
 | 3 | `uv run python -m etl.download_pubmed_xml` | `data/pmids_to_fetch.txt` | `data/raw/batch_XXXX.xml.gz`, `data/pmids_downloaded.txt`, `data/pmids_failed.txt` | internet, `.env` |
 | 4 | `uv run python -m etl.load_pubmed_to_postgres` | `data/raw/*.xml.gz` | tables in Postgres | a running Postgres, `.env` |
 | 5 | `uv run python -m etl.export_pubmed_jsonl` | `articles`, `authors`, `mesh_terms` in Postgres | `data/pubmed_docs.jsonl` | step 4, `.env` |
+| 6 | `uv run python -m etl.load_pinecone` | `data/pubmed_docs.jsonl` | documents in the Pinecone index | step 5, `PINECONE_API_KEY` in `.env` |
 
 `data/BioASQ_extracted.xlsx` and `data/pmids_to_fetch.txt` are committed, so on a fresh clone you can start at step 3.
 
@@ -61,7 +92,7 @@ Use the same password in `DATABASE_URL`.
 **1. `extract_bioasq_questions`** reads every question in the raw BioASQ JSON and writes one Excel row per question:
 id, type, the PMIDs of its gold documents and how many there are. Optional flags: `--input`, `--output`.
 
-**2. `extract_bioasq_pmids`** samples 2 questions of each type (`yesno`, `factoid`, `list`, `summary`, fixed random seed so
+**2. `extract_bioasq_pmids`** with `--all` writes the PMIDs of every question (about 40,000). Without it, it samples 2 questions of each type (`yesno`, `factoid`, `list`, `summary`, fixed random seed so
 the sample is repeatable) and writes the unique PMIDs of those questions, one per line. The sample size is
 `N_SAMPLES_PER_GROUP` in the file. This keeps the first download small.
 

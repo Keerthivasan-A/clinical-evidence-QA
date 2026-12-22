@@ -11,7 +11,9 @@ written to data/pmids_failed.txt.
 
 Run from the project root:
     uv run python -m etl.download_pubmed_xml
+    uv run python -m etl.download_pubmed_xml --input data/other_pmids.txt
 """
+import argparse
 import gzip
 import time
 from itertools import batched
@@ -19,7 +21,7 @@ from pathlib import Path
 
 import structlog
 
-from api_clients.pubmed_api_client import PubMedAPIClient
+from clients.pubmed_api_client import PubMedAPIClient
 from settings import load_env
 from logs.logger_config import log_file_for, logged_job, setup_production_logging
 
@@ -213,10 +215,14 @@ class PubMedDownloader:
 
 
 def main() -> None:
-    """Run the downloader with the default paths and a real NCBI client."""
+    """Run the downloader with a real NCBI client and the PMID file given by --input."""
+    parser = argparse.ArgumentParser(description="Download PubMed XML for a list of PMIDs.")
+    parser.add_argument("--input", type=Path, default=INPUT_FILE_PATH, help="text file with one PMID per line")
+    args = parser.parse_args()
+
     load_env()  # NCBI_API_KEY and NCBI_EMAIL_ADDRESS from .env
     with logged_job(JOB_NAME):
-        PubMedDownloader(PubMedAPIClient()).run()
+        PubMedDownloader(PubMedAPIClient(), input_path=args.input).run()
 
 
 if __name__ == "__main__":

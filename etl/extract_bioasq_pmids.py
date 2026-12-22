@@ -1,12 +1,15 @@
-"""Sample BioASQ questions per type and write their unique PMIDs to a text file.
+"""Write the unique PMIDs of BioASQ questions to a text file.
 
-Reads data/BioASQ_extracted.xlsx (made by etl.extract_bioasq_questions), takes
-N_SAMPLES_PER_GROUP questions of each question type and writes the unique PMIDs
-of those questions to data/pmids_to_fetch.txt, one per line.
+Reads data/BioASQ_extracted.xlsx (made by etl.extract_bioasq_questions) and
+writes the unique PMIDs to data/pmids_to_fetch.txt, one per line. By default it
+samples N_SAMPLES_PER_GROUP questions of each question type, which keeps the
+first download small. With --all it takes every question, no sampling.
 
 Run from the project root:
-    uv run python -m etl.extract_bioasq_pmids
+    uv run python -m etl.extract_bioasq_pmids              # sample
+    uv run python -m etl.extract_bioasq_pmids --all        # every BioASQ PMID
 """
+import argparse
 from pathlib import Path
 
 import pandas as pd
@@ -57,14 +60,15 @@ def unique_pmids(df: pd.DataFrame) -> pd.Series:
 def extract_pmids_file(
         input_path: Path = INPUT_FILE_PATH,
         output_path: Path = OUTPUT_FILE_PATH,
-        n_per_group: int = N_SAMPLES_PER_GROUP,
+        n_per_group: int | None = N_SAMPLES_PER_GROUP,
 ) -> int:
-    """Sample questions and write their unique PMIDs to a text file.
+    """Write the unique PMIDs of sampled (or all) questions to a text file.
 
     Args:
         input_path: Excel file made by etl.extract_bioasq_questions.
         output_path: Text file to write, one PMID per line.
-        n_per_group: Questions to sample per question type.
+        n_per_group: Questions to sample per question type. None means no
+            sampling: every question is used.
 
     Returns:
         Number of PMIDs written.
@@ -77,13 +81,14 @@ def extract_pmids_file(
         raise FileNotFoundError(f"File not found: {input_path}")
 
     df = pd.read_excel(input_path)
-    sampled = sample_questions(df, n_per_group)
+    sampled = df if n_per_group is None else sample_questions(df, n_per_group)
     pmids = unique_pmids(sampled)
     pmids.to_csv(output_path, index=False, header=False)
     logger.info(
         "pmids_extracted",
         questions=len(df),
         sampled=len(sampled),
+        all_questions=n_per_group is None,
         pmids=len(pmids),
         output=str(output_path),
     )
@@ -91,9 +96,17 @@ def extract_pmids_file(
 
 
 def main() -> None:
-    """Run the extraction with the default input and output paths."""
+    """Run the extraction, sampled by default or on every question with --all."""
+    parser = argparse.ArgumentParser(description="Write BioASQ PMIDs to a text file.")
+    parser.add_argument("--all", action="store_true", help="use every question, no sampling")
+    parser.add_argument("--per-type", type=int, default=N_SAMPLES_PER_GROUP,
+                        help="questions sampled per type (ignored with --all)")
+    parser.add_argument("--input", type=Path, default=INPUT_FILE_PATH, help="Excel file with the questions")
+    parser.add_argument("--output", type=Path, default=OUTPUT_FILE_PATH, help="text file to write")
+    args = parser.parse_args()
+
     with logged_job(JOB_NAME):
-        extract_pmids_file()
+        extract_pmids_file(args.input, args.output, None if args.all else args.per_type)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 import pytest
 
-from api_clients.pubmed_api_client import PubMedAPIClient
+from clients.pubmed_api_client import PubMedAPIClient
 
 
 class Recorder:

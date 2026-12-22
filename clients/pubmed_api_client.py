@@ -1,5 +1,5 @@
 import os
-from api_clients.base_api_client import BaseAPIClient
+from clients.base_api_client import BaseAPIClient
 
 
 class PubMedAPIClient(BaseAPIClient):

@@ -50,3 +50,11 @@ def test_missing_input_logs_error(tmp_path):
         extract_pmids_file(tmp_path / "none.xlsx", tmp_path / "out.txt")
     assert logs[0]["event"] == "input_file_not_found"
     assert logs[0]["log_level"] == "error"
+
+
+def test_extract_pmids_file_all_uses_every_question(questions, tmp_path):
+    src, dst = tmp_path / "in.xlsx", tmp_path / "out.txt"
+    questions.to_excel(src, index=False)
+    n = extract_pmids_file(src, dst, n_per_group=None)
+    assert n == 8
+    assert sorted(dst.read_text().split()) == ["1", "2", "3", "4", "5", "6", "7", "8"]
